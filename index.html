@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio | Thanawat</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05080d;--red:#ff2a2a;--text:#e8edf4;--muted:#9aa6b5;--panel:rgba(9,17,28,.86)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Prompt',sans-serif;font-weight:300;overflow:hidden;display:flex;flex-direction:column}
+canvas{position:fixed;inset:0;opacity:.28;pointer-events:none}
+
+#boot{position:fixed;inset:0;z-index:99;background:#000;color:#3f6;font:16px/2 'Share Tech Mono',monospace;padding:40px;cursor:pointer;animation:hide .5s forwards 2.2s}
+#boot p{opacity:0;animation:show .1s forwards}
+#boot p:nth-child(2){animation-delay:.4s}
+#boot p:nth-child(3){animation-delay:.8s}
+#boot p:nth-child(4){animation-delay:1.3s}
+@keyframes show{to{opacity:1}}
+@keyframes hide{to{opacity:0;visibility:hidden}}
+
+.topbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 24px;background:#0b1118;border-bottom:2px solid var(--red);font-size:14px}
+.path{font-family:'Share Tech Mono',monospace;color:var(--muted);background:#05080d;padding:5px 14px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.status{font-family:'Share Tech Mono',monospace;white-space:nowrap}
+
+.main{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 360px}
+.profile{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,64px);padding:32px;min-width:0;min-height:0}
+.profile img{height:min(440px,70vh);max-width:40%;object-fit:contain}
+.card{position:relative;width:min(480px,100%);max-height:100%;overflow:auto;padding:36px;background:var(--panel);border:1px solid rgba(255,42,42,.35);box-shadow:0 0 30px rgba(255,42,42,.18)}
+.card::before,.card::after{content:"";position:absolute;width:32px;height:32px;border:2px solid var(--red)}
+.card::before{top:0;left:0;border-width:2px 0 0 2px}
+.card::after{right:0;bottom:0;border-width:0 2px 2px 0}
+.card h2{font:700 24px 'Orbitron','Prompt',sans-serif;margin-bottom:20px}
+.card p,.card li{line-height:1.8;margin-bottom:8px}
+.card ul{list-style:none}
+.card li{padding-left:22px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.85em;width:10px;height:2px;background:var(--red)}
+.card dt{color:var(--muted);font-size:14px}
+.card dd{margin-bottom:12px;overflow-wrap:anywhere}
+.card a{color:var(--text);text-decoration-color:var(--red);text-underline-offset:4px}
+.card.in{animation:open .25s ease-out}
+@keyframes open{from{opacity:0;transform:translateX(12px)}}
+
+.nav{position:relative;margin:16px 0;font-family:'Orbitron',sans-serif;background:linear-gradient(to right,transparent,rgba(5,15,25,.9))}
+.nav svg{position:absolute;left:0;top:0;width:160px;height:100%;fill:none;stroke:rgba(255,255,255,.45);stroke-width:2}
+#dot{position:absolute;left:20px;top:0;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 14px 3px var(--red);transform:translate(-50%,-50%)}
+.nav button{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:12px;background:none;border:0;color:#b9c2ce;font:inherit;font-size:clamp(18px,4.2vh,32px);line-height:1.15;text-align:left;cursor:pointer;transition:color .2s,text-shadow .2s;padding:4px 0 4px 18px}
+.nav button::before{content:"";width:14px;height:2px;background:#566;flex:none;transition:.2s}
+.nav button:hover{color:#fff;text-shadow:0 0 12px var(--red)}
+.nav button.active{color:var(--red);text-shadow:0 0 16px rgba(255,42,42,.7)}
+.nav button.active::before{width:28px;background:var(--red)}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+@media (max-width:900px){
+  body{overflow:auto;display:block}
+  .status,.school{display:none}
+  .path{flex:1}
+  .main{display:flex;flex-direction:column}
+  .nav{order:-1;margin:0;display:flex;flex-wrap:wrap;gap:8px;padding:16px;background:none}
+  .nav svg,#dot{display:none}
+  .nav button{position:static;transform:none;font-size:15px;padding:9px 14px;border:1px solid #344}
+  .nav button::before{display:none}
+  .nav button.active{border-color:var(--red)}
+  .profile{flex-direction:column;padding:16px}
+  .profile img{height:260px;max-width:100%}
+  .card{max-height:none;padding:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  #boot,canvas{display:none}
+}
+</style>
+</head>
+<body>
+<div id="boot" onclick="this.remove()">
+  <p>&gt; Initializing Portfolio Launcher...</p>
+  <p>&gt; Loading System Modules...</p>
+  <p>&gt; Connecting Network...</p>
+  <p>&gt; Access Granted.</p>
+</div>
+<canvas id="matrix" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="school">สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง</div>
+  <div class="path" id="path">C://Program-Files/Portfolio-Launcher/Thanawat/home.html</div>
+  <div class="status">[ SYSTEM READY ]</div>
+</header>
+
+<main class="main">
+  <section class="profile">
+    <img src="profile.jpg" alt="รูปของธนวรรธน์ คำรุณ" onerror="this.hidden=true">
+    <div class="card" id="content" aria-live="polite">
+      <h2>WELCOME</h2>
+      <p>เลือกเมนูเพื่อแสดงข้อมูล</p>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <svg viewBox="0 0 160 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M20 0 Q180 500 20 1000" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div id="dot"></div>
+    <button data-s="about">About</button>
+    <button data-s="skills">Skills</button>
+    <button data-s="network">Network<br>Knowledge</button>
+    <button data-s="projects">Projects</button>
+    <button data-s="activities">Activities</button>
+    <button data-s="reflection">Reflection</button>
+    <button data-s="contact">Contact</button>
+  </nav>
+</main>
+
+<script>
+const data = {
+  about: `<h2>ABOUT ME</h2><dl>
+    <dt>ชื่อ</dt><dd>ธนวรรธน์ คำรุณ</dd>
+    <dt>ชื่อเล่น</dt><dd>ฮีโร่</dd>
+    <dt>โรงเรียน</dt><dd>อุตรดิตถ์</dd>
+    <dt>ความสนใจ</dt><dd>ระบบเครือข่าย, คอมพิวเตอร์, IT</dd>
+    <dt>เป้าหมาย</dt><dd>ศึกษาต่อและทำงานสายเทคโนโลยีสารสนเทศเพื่อพัฒนาทักษะและประสบการณ์ในวงการไอที</dd></dl>`,
+  skills: `<h2>SKILLS</h2><ul><li>Router Configuration</li><li>LAN/WAN Setup</li><li>Presentation</li><li>Traditional/Vibe Coding</li></ul>`,
+  network: `<h2>NETWORK KNOWLEDGE</h2><ul><li>OSI Model</li><li>TCP/IP</li><li>Subnetting</li></ul>`,
+  projects: `<h2>PROJECTS</h2><ul><li>Mini Network Simulation</li><li>Roblox School VR Simulation</li><li>Wangsheng Funeral Parlour Website</li></ul>`,
+  activities: `<h2>ACTIVITIES</h2><ul><li>IT Workshop Participation</li><li>อบรมการต่อสาย LAN</li><li>อบรมการสร้างเว็บไซต์และแอปพลิเคชัน</li></ul>`,
+  reflection: `<h2>REFLECTION</h2><ul><li>ต้องการพัฒนาทักษะด้าน Software Engineering</li><li>ต้องการสร้างเกม, โปรแกรม, เว็บไซต์ เป็นของตัวเอง</li><li>รักการเขียนโปรแกรมและการสร้างสรรค์สิ่งใหม่ๆ</li></ul>`,
+  contact: `<h2>CONTACT</h2><dl>
+    <dt>Email</dt><dd><a href="mailto:sommai0130@gmail.com">sommai0130@gmail.com</a></dd>
+    <dt>Facebook</dt><dd>Thanawat Komroon</dd></dl>`
+};
+
+const box = document.getElementById("content");
+const dot = document.getElementById("dot");
+const buttons = [...document.querySelectorAll(".nav button")];
+// ตำแหน่งบนเส้นโค้ง (0-1) และสมการเดียวกับ SVG
+const tOf = i => (i + 0.5) / buttons.length;
+const xOf = t => 20 + 320 * t * (1 - t);
+let currentT = 0, frameId;
+
+function moveDot(target){
+  cancelAnimationFrame(frameId);
+  const from = currentT, start = performance.now();
+  (function frame(now){
+    const p = Math.min(Math.max((now - start) / 500, 0), 1);
+    currentT = from + (target - from) * (1 - Math.pow(1 - p, 3));
+    dot.style.left = xOf(currentT) + "px";
+    dot.style.top = currentT * 100 + "%";
+    if(p < 1) frameId = requestAnimationFrame(frame);
+  })(start);
+}
+
+buttons.forEach((btn, i) => {
+  btn.style.left = xOf(tOf(i)) + "px";
+  btn.style.top = tOf(i) * 100 + "%";
+  btn.addEventListener("click", () => {
+    const s = btn.dataset.s;
+    box.innerHTML = data[s];
+    box.classList.remove("in");
+    void box.offsetWidth; // เริ่ม animation ใหม่
+    box.classList.add("in");
+    box.scrollTop = 0;
+    document.getElementById("path").textContent = `C://Program-Files/Portfolio-Launcher/Thanawat/${s}.html`;
+    buttons.forEach(b => b.classList.toggle("active", b === btn));
+    moveDot(tOf(i));
+  });
+});
+
+/* ===== MATRIX ===== */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+const size = 14;
+let drops = [];
+
+function resize(){
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  drops = Array.from({length: Math.ceil(innerWidth / size)}, () => Math.random() * innerHeight / size | 0);
+}
+addEventListener("resize", resize);
+resize();
+
+setInterval(() => {
+  ctx.fillStyle = "rgba(5,8,13,.15)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#f00";
+  ctx.font = size + "px monospace";
+  drops.forEach((y, i) => {
+    ctx.fillText(Math.random() < 0.5 ? "0" : "1", i * size, y * size);
+    drops[i] = y * size > canvas.height && Math.random() > 0.975 ? 0 : y + 1;
+  });
+}, 50);
+</script>
+</body>
+</html>
